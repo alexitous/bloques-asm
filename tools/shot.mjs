@@ -43,8 +43,8 @@ const ev = (page, fn, arg) => page.evaluate(fn, arg);
 const page = await open({ width: 1280, height: 720 });
 let s = await ev(page, () => lab.step(40));
 check('arranca y cae al suelo', s.ground === 1, JSON.stringify(s.p.map((n) => +n.toFixed(2))));
-const perf = await ev(page, () => { const t = performance.now(); lab.step(30); return (performance.now() - t) / 30; });
-check('rendimiento', perf < 40, `${perf.toFixed(1)} ms/fotograma a ${s.W}x${s.H}`);
+const perf = await ev(page, () => { const t = performance.now(); for (let i = 0; i < 10; i++) lab.step(1); return (performance.now() - t) / 10; });
+check('rendimiento (1 hilo)', perf < 200, `${perf.toFixed(1)} ms/fotograma a ${s.W}x${s.H}`);
 await shot(page, '0_inicio');
 
 const p0 = s.p;
@@ -54,7 +54,7 @@ check('camina', d > 2, `${d.toFixed(2)} bloques`);
 await shot(page, '1_caminar');
 
 // mirar abajo y romper
-s = await ev(page, () => { lab.look(0, 300); return lab.step(2); });
+s = await ev(page, () => { lab.step(30); lab.look(0, 300); return lab.step(2); });
 check('apunta a un bloque', s.tgt === 1, JSON.stringify(s.t));
 const before = await ev(page, (t) => lab.ex.get(...t), s.t);
 const t1 = s.t;
@@ -76,7 +76,7 @@ await ev(page, () => {
   const [x, y, z] = lab.state().p.map(Math.floor);
   for (let dx = -1; dx < 8; dx++) for (let dz = -5; dz < 6; dz++) for (let dy = 0; dy < 12; dy++) lab.ex.set(x + dx, y + dy, z + dz, 0);
   for (let dx = -1; dx < 8; dx++) for (let dz = -5; dz < 6; dz++) lab.ex.set(x + dx, y - 1, z + dz, 1);
-  for (let i = 0; i < 5; i++) for (let b = 1; b <= 8; b++) lab.ex.set(x + 6, y + i, z + b - 5, b);
+  for (let i = 0; i < 5; i++) for (let b = 1; b <= 9; b++) lab.ex.set(x + 6, y + i, z + b - 5, b);
   lab.ex.teleport(x + 0.5, y, z + 0.5, Math.PI / 2, 0.2);
   lab.step(3);
 });
@@ -86,10 +86,33 @@ await shot(page, '3_bloques');
 await ev(page, () => { lab.ex.teleport(20, 58, 20, 0.8, -0.45); lab.step(1); });
 await shot(page, '4_panoramica');
 
+// agua: buscar una orilla y mirar al mar
+await ev(page, () => { lab.ex.teleport(64.5, 34, 6, Math.PI, -0.25); lab.step(1); });
+await shot(page, '5_agua');
+await ev(page, () => {
+  // primera columna de tierra firme yendo hacia el borde norte
+  let z = 64; const top = (x, z) => { for (let y = 63; y >= 0; y--) if (lab.ex.collide(x + 0.5, y, z + 0.5) === 0 && lab.ex.get(x, y - 1, z) && lab.ex.get(x, y - 1, z) !== 10) return y; return -1; };
+  for (z = 30; z > 0; z--) if (lab.ex.get(64, 20, z) === 10) break;
+  const zz = z + 4, y = top(64, zz);
+  lab.ex.teleport(64.5, y + 2, zz + 0.5, Math.PI, -0.3); lab.step(1);
+});
+await shot(page, '6_costa');
+
+// modo normal con hilos: debe mostrar imágenes y subir/bajar resolución solo
+const pw = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+pw.on('pageerror', (e) => errors.push(String(e)));
+await pw.goto(`${URL0}?seed=777`, { waitUntil: 'load' });
+await pw.waitForFunction('window.lab && window.lab.state().shown > 20', null, { timeout: 60000 });
+await new Promise((r) => setTimeout(r, 3000));
+const ws = await ev(pw, () => lab.state());
+check('hilos de render', ws.threads >= 1 && ws.shown > 20, `hilos=${ws.threads} fps=${ws.fps} ${ws.W}x${ws.H} ${ws.renderMs.toFixed(0)}ms`);
+await pw.evaluate(() => document.getElementById('help').style.display = 'none');
+await shot(pw, '7_hilos');
+
 // móvil vertical y horizontal
 const m = await open({ width: 844, height: 390 }, '&touch');
 await ev(m, () => lab.step(30));
-await shot(m, '5_movil');
+await shot(m, '8_movil');
 
 check('sin errores de consola', errors.length === 0, errors.join(' | '));
 await browser.close();

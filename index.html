@@ -8,12 +8,15 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none;
     font-family: system-ui, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100vh; image-rendering: pixelated; }
   #hud { position: fixed; top: 6px; left: 8px; font: 12px monospace; text-shadow: 1px 1px #000; opacity: .85; pointer-events: none; }
   #bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px;
     padding: 4px; background: rgba(0,0,0,.45); border-radius: 6px; }
-  #bar div { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.25); border-radius: 4px; box-sizing: border-box;
+  #bar div { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); border-radius: 4px; box-sizing: border-box;
     position: relative; font: bold 10px monospace; }
+  #bar div canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #name { position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%); font-size: 15px; text-shadow: 1px 1px 2px #000;
+    transition: opacity .4s; pointer-events: none; }
   #bar div span { position: absolute; left: 2px; top: 0; text-shadow: 1px 1px #000; }
   #bar div.on { border-color: #fff; transform: scale(1.12); }
   #help { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
@@ -35,7 +38,8 @@
   #bBreak { right: 100px; bottom: 30px; }
   #bPlace { right: 24px; bottom: 106px; }
   body.mobile #bar { bottom: 6px; }
-  body.mobile #bar div { width: 30px; height: 30px; }
+  body.mobile #bar div { width: 34px; height: 34px; }
+  body.mobile #name { bottom: 50px; }
 </style>
 </head>
 <body>
@@ -43,6 +47,7 @@
 <div id="hud"></div>
 <button id="new">🌍 Mundo nuevo</button>
 <div id="bar"></div>
+<div id="name"></div>
 <div id="stick" class="touch"><div id="knob"></div></div>
 <div id="bJump" class="btn">⤒</div>
 <div id="bBreak" class="btn">⛏</div>
@@ -51,9 +56,9 @@
   <div>
     <h1>Bloques ASM</h1>
     Minecraft hecho a mano en ensamblador WebAssembly<br>
-    <span class="desk">Clic para jugar · WASD mover · Espacio saltar<br>Clic izq. romper · Clic der. poner · 1‑8 / rueda: bloque</span>
+    <span class="desk">Clic para jugar · WASD mover · Espacio saltar<br>Clic izq. romper · Clic der. poner · 1‑9 / rueda: bloque · N: mundo nuevo</span>
     <span class="touch">Toca para jugar · joystick: mover · arrastra a la derecha: mirar<br>⛏ romper · ▣ poner · ⤒ saltar</span><br>
-    <small>Mundo, física, texturas y render: src/game.wat</small>
+    <small>Mundo, física, texturas, sombras, agua y render: src/game.wat</small>
   </div>
 </div>
 <script type="module" src="main.js"></script>

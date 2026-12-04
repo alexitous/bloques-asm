@@ -4,19 +4,25 @@ Un clon de Minecraft escrito **a mano en ensamblador de WebAssembly** (formato d
 
 ▶ **Jugar:** https://alexitous.github.io/bloques-asm/
 
-Todo el juego está en [`src/game.wat`](src/game.wat), unas 640 líneas de instrucciones wasm:
+Todo el juego está en [`src/game.wat`](src/game.wat), unas 1000 líneas de instrucciones wasm escritas a mano:
 
-- generación del mundo (128×128×64) con ruido de valor, colinas, playas de arena y árboles
-- física del jugador: gravedad, salto, auto‑salto en escalones y colisiones AABB contra los vóxeles
-- romper y poner 8 tipos de bloque, con un raycast desde la mirilla
-- render por **raycasting de vóxeles** (DDA de Amanatides‑Woo) píxel a píxel, texturas procedurales de 16×16, sombreado por cara, niebla, cielo en degradado, contorno del bloque apuntado y mirilla
-- seno y coseno propios (polinomio de Taylor), porque wasm no trae trigonometría
+- **Mundo**: isla de 128×128×64 rodeada de océano, con colinas, montañas de piedra, playas y árboles
+- **Física**: gravedad, salto, auto‑salto en escalones, nadar y colisiones contra los vóxeles
+- **Bloques**: romper y poner 9 tipos (hierba, tierra, piedra, tronco, hojas, arena, tablas, ladrillo y cristal)
+- **Texturas** de 16×16 generadas por código al arrancar
+- **Trazador de rayos de vóxeles** (DDA de Amanatides‑Woo) píxel a píxel:
+  - sombras del sol, con un segundo rayo por píxel
+  - oclusión ambiental suave por esquina, como la "iluminación suave" de Minecraft
+  - agua con olas, reflejos, refracción y fresnel
+  - hojas y cristal con transparencia por texel
+  - cielo con sol, halo, nubes cúbicas que se mueven y niebla
+- Seno y coseno propios (polinomio de Taylor), porque wasm no trae trigonometría
 
-`main.js` solo lee el teclado, el ratón o la pantalla táctil, llama a `frame()` y copia el framebuffer al `<canvas>`.
+`main.js` solo lee los controles, reparte las filas de la imagen entre varios Web Workers (cada uno con su copia del wasm) y ajusta la resolución según lo que tarda cada fotograma.
 
 ## Controles
 
-- **PC:** clic para capturar el ratón, WASD para moverse, espacio para saltar, clic izquierdo rompe, clic derecho pone, 1‑8 o la rueda eligen bloque, N crea un mundo nuevo
+- **PC:** clic para capturar el ratón, WASD para moverse, espacio para saltar, clic izquierdo rompe, clic derecho pone, 1‑9 o la rueda eligen bloque, N crea un mundo nuevo
 - **Móvil:** joystick a la izquierda, arrastra en la derecha para mirar, ⛏ rompe, ▣ pone y ⤒ salta
 
 ## Compilar y probar
