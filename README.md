@@ -4,7 +4,7 @@ Un clon de Minecraft escrito **a mano en ensamblador de WebAssembly** (formato d
 
 ▶ **Jugar:** https://alexitous.github.io/bloques-asm/
 
-Todo el juego está en [`src/game.wat`](src/game.wat), unas 700 líneas de instrucciones wasm:
+Todo el juego está en [`src/game.wat`](src/game.wat), unas 640 líneas de instrucciones wasm:
 
 - generación del mundo (128×128×64) con ruido de valor, colinas, playas de arena y árboles
 - física del jugador: gravedad, salto, auto‑salto en escalones y colisiones AABB contra los vóxeles
